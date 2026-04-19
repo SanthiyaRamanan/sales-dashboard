@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Products · SalesDash</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>SalesDash</span>
+  </div>
+  <nav>
+    <a class="nav-item" href="{{ url_for('index') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Overview
+    </a>
+    <a class="nav-item active" href="{{ url_for('products') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Products
+    </a>
+    <a class="nav-item" href="{{ url_for('customers') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Customers
+    </a>
+    <a class="nav-item" href="{{ url_for('reports') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="upload-section">
+      <p class="upload-label">Upload your CSV</p>
+      <p class="upload-sub">Columns: date, product, category, region, orders, revenue, aov</p>
+      <label class="upload-btn" for="csvFile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Choose file
+      </label>
+      <input type="file" id="csvFile" accept=".csv" style="display:none"/>
+      <p id="fileName" class="file-name">Using built-in data</p>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Products</h1>
+      <p class="page-sub">Performance by product across all regions</p>
+    </div>
+    <div class="filters">
+      <input type="text" id="searchBox" placeholder="Search products..." oninput="filterTable()" style="padding:7px 10px;font-size:12px;border-radius:6px;border:0.5px solid rgba(0,0,0,0.14);background:var(--surface);color:var(--text-primary);outline:none;width:180px"/>
+      <select id="fCat" onchange="filterTable()"><option value="all">All categories</option></select>
+      <select id="fRegion" onchange="filterTable()"><option value="all">All regions</option></select>
+      <select id="fSort" onchange="filterTable()">
+        <option value="revenue">Sort: Revenue</option>
+        <option value="orders">Sort: Orders</option>
+        <option value="aov">Sort: AOV</option>
+      </select>
+      <button class="btn-export" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <div id="loading" class="loading-overlay"><div class="spinner"></div></div>
+
+  <section class="kpi-row">
+    <div class="kpi-card"><p class="kpi-label">Total products</p><p class="kpi-value" id="kProds">—</p></div>
+    <div class="kpi-card"><p class="kpi-label">Best seller</p><p class="kpi-value" id="kBest" style="font-size:15px">—</p></div>
+    <div class="kpi-card"><p class="kpi-label">Highest AOV</p><p class="kpi-value" id="kHighAOV" style="font-size:15px">—</p></div>
+    <div class="kpi-card"><p class="kpi-label">Top category</p><p class="kpi-value" id="kTopCat" style="font-size:15px">—</p></div>
+  </section>
+
+  <section class="charts-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px">
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Revenue by category</span></div>
+      <div class="canvas-wrap" style="height:220px"><canvas id="cCat" role="img" aria-label="Revenue by category bar chart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Orders vs AOV by product</span></div>
+      <div class="canvas-wrap" style="height:220px"><canvas id="cBubble" role="img" aria-label="Orders vs AOV scatter chart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <div class="chart-header" style="margin-bottom:12px">
+      <span class="chart-title">All products <span id="rowCount" style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:6px"></span></span>
+    </div>
+    <div class="table-wrap">
+      <table style="table-layout:fixed">
+        <thead><tr>
+          <th style="width:28%">Product</th>
+          <th style="width:16%">Category</th>
+          <th style="width:13%">Region</th>
+          <th style="width:14%">Revenue</th>
+          <th style="width:10%">Orders</th>
+          <th style="width:10%">AOV</th>
+          <th style="width:9%">Badge</th>
+        </tr></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const CAT_COLORS = ['#378ADD','#1D9E75','#BA7517','#D85A30','#7F77DD','#D4537E'];
+let allData = [];
+let charts = {};
+
+function fmtM(n){return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(0)+'K':'$'+Math.round(n).toLocaleString();}
+function fmtF(n){return '$'+Math.round(n).toLocaleString();}
+
+function setLoading(on){document.getElementById('loading').classList.toggle('active',on);}
+
+async function init(){
+  setLoading(true);
+  const res = await fetch('/api/products');
+  const data = await res.json();
+  allData = data.products;
+
+  const cats = [...new Set(allData.map(p=>p.category))].sort();
+  const regs = [...new Set(allData.map(p=>p.region))].sort();
+  const catSel = document.getElementById('fCat');
+  const regSel = document.getElementById('fRegion');
+  cats.forEach(c=>catSel.innerHTML+=`<option>${c}</option>`);
+  regs.forEach(r=>regSel.innerHTML+=`<option>${r}</option>`);
+
+  renderCharts(data.cat_summary, data.products);
+  filterTable();
+  setLoading(false);
+}
+
+function renderCharts(catSummary, products){
+  if(charts.cat) charts.cat.destroy();
+  if(charts.bubble) charts.bubble.destroy();
+
+  charts.cat = new Chart(document.getElementById('cCat'),{
+    type:'bar',
+    data:{
+      labels: catSummary.map(c=>c.category),
+      datasets:[{data:catSummary.map(c=>c.revenue), backgroundColor:CAT_COLORS, borderRadius:4, barPercentage:0.6}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#9b9b97'}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97',callback:v=>fmtM(v)}}}}
+  });
+
+  const bubbleData = products.map((p,i)=>({x:Math.round(p.aov), y:Math.round(p.orders), r:Math.max(5,Math.min(18,p.revenue/8000)), label:p.product}));
+  charts.bubble = new Chart(document.getElementById('cBubble'),{
+    type:'bubble',
+    data:{datasets:[{data:bubbleData, backgroundColor:products.map((_,i)=>CAT_COLORS[i%CAT_COLORS.length]+'bb'), borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw.label}: ${c.raw.y} orders @ ${fmtF(c.raw.x)} AOV`}}},scales:{x:{title:{display:true,text:'AOV ($)',font:{size:10},color:'#9b9b97'},grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97',callback:v=>fmtF(v)}},y:{title:{display:true,text:'Orders',font:{size:10},color:'#9b9b97'},grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97'}}}}
+  });
+}
+
+function filterTable(){
+  const q   = document.getElementById('searchBox').value.toLowerCase();
+  const cat = document.getElementById('fCat').value;
+  const reg = document.getElementById('fRegion').value;
+  const srt = document.getElementById('fSort').value;
+
+  let rows = allData.filter(p=>{
+    const matchQ   = !q || p.product.toLowerCase().includes(q);
+    const matchCat = cat==='all' || p.category===cat;
+    const matchReg = reg==='all' || p.region===reg;
+    return matchQ && matchCat && matchReg;
+  }).sort((a,b)=>b[srt]-a[srt]);
+
+  document.getElementById('rowCount').textContent = `(${rows.length} products)`;
+
+  const maxRev = rows[0]?.revenue||1;
+  const badges = {Electronics:'🔵',Sports:'🟢',Apparel:'🟡','Home & Garden':'🟠',Beauty:'🟣'};
+
+  document.getElementById('kProds').textContent  = rows.length;
+  document.getElementById('kBest').textContent   = rows[0]?.product.split(' ').slice(0,2).join(' ')||'—';
+  const highAOV = [...rows].sort((a,b)=>b.aov-a.aov)[0];
+  document.getElementById('kHighAOV').textContent = highAOV ? highAOV.product.split(' ').slice(0,2).join(' ') : '—';
+  const catCount = {};
+  rows.forEach(r=>catCount[r.category]=(catCount[r.category]||0)+r.revenue);
+  const topCat = Object.entries(catCount).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('kTopCat').textContent = topCat?topCat[0]:'—';
+
+  document.getElementById('tBody').innerHTML = rows.map(p=>{
+    const pct = Math.round(p.revenue/maxRev*100);
+    const badge = `<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:#E6F1FB;color:#0C447C;font-weight:500">${p.category}</span>`;
+    return `<tr>
+      <td style="font-weight:500">${p.product}</td>
+      <td>${badge}</td>
+      <td style="color:var(--text-secondary)">${p.region}</td>
+      <td>${fmtM(p.revenue)}<div style="height:3px;border-radius:2px;background:#E6F1FB;margin-top:4px"><div style="height:3px;border-radius:2px;background:#378ADD;width:${pct}%"></div></div></td>
+      <td>${Math.round(p.orders).toLocaleString()}</td>
+      <td>${fmtF(p.aov)}</td>
+      <td><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:#EAF3DE;color:#27500A;font-weight:500">${p.orders>300?'Hot':'Active'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function exportCSV(){
+  const rows=[['Product','Category','Region','Revenue','Orders','AOV'],...allData.map(p=>[p.product,p.category,p.region,Math.round(p.revenue),Math.round(p.orders),Math.round(p.aov)])];
+  const blob=new Blob([rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n')],{type:'text/csv'});
+  Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'products.csv'}).click();
+}
+
+document.getElementById('csvFile').addEventListener('change',async function(){
+  const file=this.files[0];if(!file)return;
+  document.getElementById('fileName').textContent=file.name;
+  const fd=new FormData();fd.append('file',file);
+  setLoading(true);
+  const res=await fetch('/api/upload',{method:'POST',body:fd});
+  const data=await res.json();
+  if(data.error){alert(data.error);setLoading(false);return;}
+  allData=data.products;filterTable();setLoading(false);
+});
+
+init();
+</script>
+</body>
+</html>

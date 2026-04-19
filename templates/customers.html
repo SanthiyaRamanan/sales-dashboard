@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Customers · SalesDash</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>SalesDash</span>
+  </div>
+  <nav>
+    <a class="nav-item" href="{{ url_for('index') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Overview
+    </a>
+    <a class="nav-item" href="{{ url_for('products') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Products
+    </a>
+    <a class="nav-item active" href="{{ url_for('customers') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Customers
+    </a>
+    <a class="nav-item" href="{{ url_for('reports') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="upload-section">
+      <p class="upload-label">Upload your CSV</p>
+      <p class="upload-sub">Columns: date, product, category, region, orders, revenue, aov</p>
+      <label class="upload-btn" for="csvFile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Choose file
+      </label>
+      <input type="file" id="csvFile" accept=".csv" style="display:none"/>
+      <p id="fileName" class="file-name">Using built-in data</p>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Customers</h1>
+      <p class="page-sub">Regional buyer segments and top-buyer analysis</p>
+    </div>
+    <div class="filters">
+      <select id="fRegion" onchange="applyFilter()"><option value="all">All regions</option></select>
+      <select id="fSegment" onchange="applyFilter()">
+        <option value="all">All segments</option>
+        <option value="Champions">Champions</option>
+        <option value="Loyal">Loyal</option>
+        <option value="At Risk">At Risk</option>
+        <option value="New">New</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="loading" class="loading-overlay"><div class="spinner"></div></div>
+
+  <section class="kpi-row">
+    <div class="kpi-card"><p class="kpi-label">Total customers</p><p class="kpi-value" id="kTotal">—</p></div>
+    <div class="kpi-card"><p class="kpi-label">Champions</p><p class="kpi-value" id="kChamp">—</p><p class="kpi-trend">High value, high frequency</p></div>
+    <div class="kpi-card"><p class="kpi-label">At risk</p><p class="kpi-value" id="kRisk">—</p><p class="kpi-trend">Need re-engagement</p></div>
+    <div class="kpi-card"><p class="kpi-label">Avg spend / customer</p><p class="kpi-value" id="kAvgSpend">—</p></div>
+  </section>
+
+  <section class="charts-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px">
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Customers by segment</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px" id="segLegend"></div>
+      <div class="canvas-wrap" style="height:200px"><canvas id="cSeg" role="img" aria-label="Customers by segment donut"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Revenue by region</span></div>
+      <div class="canvas-wrap" style="height:220px"><canvas id="cRegRev" role="img" aria-label="Revenue by region bar chart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="charts-grid" style="grid-template-columns:1fr;margin-bottom:20px">
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Monthly new customers</span></div>
+      <div class="canvas-wrap" style="height:180px"><canvas id="cNew" role="img" aria-label="Monthly new customers line chart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <div class="chart-header" style="margin-bottom:12px">
+      <span class="chart-title">Top buyers <span id="rowCount" style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:6px"></span></span>
+      <button class="btn-export" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+        Export
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table style="table-layout:fixed">
+        <thead><tr>
+          <th style="width:22%">Customer</th>
+          <th style="width:12%">Region</th>
+          <th style="width:14%">Total spend</th>
+          <th style="width:10%">Orders</th>
+          <th style="width:12%">Avg order</th>
+          <th style="width:14%">Fav category</th>
+          <th style="width:10%">Segment</th>
+          <th style="width:6%">Trend</th>
+        </tr></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const SEG_COLORS   = {'Champions':'#1D9E75','Loyal':'#378ADD','At Risk':'#D85A30','New':'#BA7517'};
+const SEG_BG       = {'Champions':'#E1F5EE','Loyal':'#E6F1FB','At Risk':'#FAECE7','New':'#FAEEDA'};
+const SEG_TEXT     = {'Champions':'#085041','Loyal':'#0C447C','At Risk':'#712B13','New':'#633806'};
+const REGION_COLS  = ['#378ADD','#1D9E75','#BA7517','#D85A30'];
+let allCustomers = [];
+let charts = {};
+
+function fmtM(n){return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(0)+'K':'$'+Math.round(n).toLocaleString();}
+function fmtF(n){return '$'+Math.round(n).toLocaleString();}
+function setLoading(on){document.getElementById('loading').classList.toggle('active',on);}
+
+async function init(){
+  setLoading(true);
+  const res  = await fetch('/api/customers');
+  const data = await res.json();
+  allCustomers = data.customers;
+
+  const regs = [...new Set(allCustomers.map(c=>c.region))].sort();
+  const sel  = document.getElementById('fRegion');
+  regs.forEach(r=>sel.innerHTML+=`<option>${r}</option>`);
+
+  renderCharts(data);
+  applyFilter();
+  setLoading(false);
+}
+
+function renderCharts(data){
+  if(charts.seg)    charts.seg.destroy();
+  if(charts.regRev) charts.regRev.destroy();
+  if(charts.newC)   charts.newC.destroy();
+
+  const segCounts = {};
+  allCustomers.forEach(c=>segCounts[c.segment]=(segCounts[c.segment]||0)+1);
+  const segLabels = Object.keys(segCounts);
+  const segVals   = segLabels.map(s=>segCounts[s]);
+  const segColors = segLabels.map(s=>SEG_COLORS[s]||'#888');
+
+  document.getElementById('segLegend').innerHTML = segLabels.map((s,i)=>
+    `<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:${segColors[i]};display:inline-block"></span>${s} (${segVals[i]})</span>`
+  ).join('');
+
+  charts.seg = new Chart(document.getElementById('cSeg'),{
+    type:'doughnut',
+    data:{labels:segLabels,datasets:[{data:segVals,backgroundColor:segColors,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} customers`}}}}
+  });
+
+  const regMap = {};
+  allCustomers.forEach(c=>regMap[c.region]=(regMap[c.region]||0)+c.total_spend);
+  const regLabels = Object.keys(regMap).sort();
+  charts.regRev = new Chart(document.getElementById('cRegRev'),{
+    type:'bar',
+    data:{labels:regLabels,datasets:[{data:regLabels.map(r=>Math.round(regMap[r])),backgroundColor:REGION_COLS,borderRadius:4,barPercentage:0.55}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtM(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#9b9b97'}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97',callback:v=>fmtM(v)}}}}
+  });
+
+  charts.newC = new Chart(document.getElementById('cNew'),{
+    type:'line',
+    data:{
+      labels:data.monthly_labels,
+      datasets:[{data:data.monthly_new,borderColor:'#7F77DD',backgroundColor:'rgba(127,119,221,0.08)',fill:true,tension:0.35,pointRadius:3}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#9b9b97',autoSkip:false,maxRotation:0}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97'}}}}
+  });
+}
+
+function applyFilter(){
+  const reg = document.getElementById('fRegion').value;
+  const seg = document.getElementById('fSegment').value;
+  let rows  = allCustomers.filter(c=>(reg==='all'||c.region===reg)&&(seg==='all'||c.segment===seg))
+                          .sort((a,b)=>b.total_spend-a.total_spend);
+
+  document.getElementById('kTotal').textContent    = rows.length;
+  document.getElementById('kChamp').textContent    = rows.filter(c=>c.segment==='Champions').length;
+  document.getElementById('kRisk').textContent     = rows.filter(c=>c.segment==='At Risk').length;
+  const avgSpend = rows.length ? rows.reduce((s,c)=>s+c.total_spend,0)/rows.length : 0;
+  document.getElementById('kAvgSpend').textContent = fmtF(avgSpend);
+  document.getElementById('rowCount').textContent  = `(${rows.length})`;
+
+  const trends = ['↑','↑','→','↓','↑','→'];
+  const tColors= ['color:#3B6D11','color:#3B6D11','color:#888780','color:#A32D2D','color:#3B6D11','color:#888780'];
+
+  document.getElementById('tBody').innerHTML = rows.slice(0,40).map((c,i)=>{
+    const init = c.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const bg   = SEG_BG[c.segment]||'#eee';
+    const col  = SEG_TEXT[c.segment]||'#333';
+    const ti   = i%6; 
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:30px;height:30px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:${col};flex-shrink:0">${init}</div>
+          <span style="font-weight:500">${c.name}</span>
+        </div>
+      </td>
+      <td style="color:var(--text-secondary)">${c.region}</td>
+      <td>${fmtM(c.total_spend)}</td>
+      <td>${c.order_count}</td>
+      <td>${fmtF(c.avg_order)}</td>
+      <td><span style="font-size:11px">${c.fav_category}</span></td>
+      <td><span style="font-size:10px;padding:2px 8px;border-radius:10px;background:${bg};color:${col};font-weight:500">${c.segment}</span></td>
+      <td style="font-size:14px;${tColors[ti]}">${trends[ti]}</td>
+    </tr>`;
+  }).join('');
+}
+
+function exportCSV(){
+  const rows=[['Name','Region','Total Spend','Orders','Avg Order','Fav Category','Segment'],
+    ...allCustomers.map(c=>[c.name,c.region,Math.round(c.total_spend),c.order_count,Math.round(c.avg_order),c.fav_category,c.segment])];
+  const blob=new Blob([rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n')],{type:'text/csv'});
+  Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'customers.csv'}).click();
+}
+
+init();
+</script>
+</body>
+</html>

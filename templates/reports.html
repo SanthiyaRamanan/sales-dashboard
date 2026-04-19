@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reports · SalesDash</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>SalesDash</span>
+  </div>
+  <nav>
+    <a class="nav-item" href="{{ url_for('index') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Overview
+    </a>
+    <a class="nav-item" href="{{ url_for('products') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Products
+    </a>
+    <a class="nav-item" href="{{ url_for('customers') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Customers
+    </a>
+    <a class="nav-item active" href="{{ url_for('reports') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="upload-section">
+      <p class="upload-label">Upload your CSV</p>
+      <p class="upload-sub">Columns: date, product, category, region, orders, revenue, aov</p>
+      <label class="upload-btn" for="csvFile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Choose file
+      </label>
+      <input type="file" id="csvFile" accept=".csv" style="display:none"/>
+      <p id="fileName" class="file-name">Using built-in data</p>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Reports</h1>
+      <p class="page-sub">Period summaries, insights, and downloadable exports</p>
+    </div>
+    <div class="filters">
+      <select id="fPeriod" onchange="loadReport()">
+        <option value="monthly">Monthly breakdown</option>
+        <option value="quarterly">Quarterly breakdown</option>
+      </select>
+      <button class="btn-export" onclick="exportSummaryCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+        Export report
+      </button>
+    </div>
+  </header>
+
+  <div id="loading" class="loading-overlay"><div class="spinner"></div></div>
+
+  <section class="kpi-row">
+    <div class="kpi-card"><p class="kpi-label">Best period</p><p class="kpi-value" id="kBestPeriod" style="font-size:18px">—</p><p class="kpi-trend" id="kBestRev"></p></div>
+    <div class="kpi-card"><p class="kpi-label">Avg revenue / period</p><p class="kpi-value" id="kAvgPeriod">—</p></div>
+    <div class="kpi-card"><p class="kpi-label">Peak AOV month</p><p class="kpi-value" id="kPeakAOV" style="font-size:18px">—</p><p class="kpi-trend" id="kPeakAOVVal"></p></div>
+    <div class="kpi-card"><p class="kpi-label">Growth rate</p><p class="kpi-value" id="kGrowth">—</p><p class="kpi-trend">H1 vs H2</p></div>
+  </section>
+
+  <section class="charts-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px">
+    <div class="chart-card wide" style="grid-column:1/-1">
+      <div class="chart-header">
+        <span class="chart-title" id="chartTitle">Revenue by period</span>
+        <div style="display:flex;gap:10px">
+          <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#378ADD;display:inline-block"></span>Revenue</span>
+          <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)"><span style="width:9px;height:9px;border-radius:2px;background:#1D9E75;display:inline-block"></span>Orders</span>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height:240px"><canvas id="cPeriod" role="img" aria-label="Revenue and orders by period"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">AOV trend</span></div>
+      <div class="canvas-wrap" style="height:200px"><canvas id="cAOV" role="img" aria-label="AOV trend line chart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><span class="chart-title">Revenue mix by category</span></div>
+      <div class="canvas-wrap" style="height:200px"><canvas id="cMix" role="img" aria-label="Stacked revenue by category"></canvas></div>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <div class="chart-header" style="margin-bottom:12px">
+      <span class="chart-title" id="tableTitle">Period summary</span>
+    </div>
+    <div class="table-wrap">
+      <table style="table-layout:fixed" id="summaryTable">
+        <thead id="tHead"></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section style="margin-top:20px">
+    <div class="chart-card" style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:20px 22px">
+      <div class="chart-header" style="margin-bottom:14px"><span class="chart-title">Key insights</span></div>
+      <div id="insights" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const CAT_COLORS = ['#378ADD','#1D9E75','#BA7517','#D85A30','#7F77DD'];
+let reportData = null;
+let charts = {};
+
+function fmtM(n){return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(0)+'K':'$'+Math.round(n).toLocaleString();}
+function fmtF(n){return '$'+Math.round(n).toLocaleString();}
+function setLoading(on){document.getElementById('loading').classList.toggle('active',on);}
+
+async function init(){
+  setLoading(true);
+  const res = await fetch('/api/reports');
+  reportData = await res.json();
+  loadReport();
+  setLoading(false);
+}
+
+function loadReport(){
+  if(!reportData) return;
+  const period = document.getElementById('fPeriod').value;
+  const data   = period==='quarterly' ? reportData.quarterly : reportData.monthly;
+
+  Object.values(charts).forEach(c=>c&&c.destroy());
+  charts={};
+
+  const labels   = data.map(d=>d.label);
+  const revenues = data.map(d=>d.revenue);
+  const orders   = data.map(d=>d.orders);
+  const aovs     = data.map(d=>d.aov);
+
+  const maxIdx   = revenues.indexOf(Math.max(...revenues));
+  const avgRev   = revenues.reduce((a,b)=>a+b,0)/revenues.length;
+  const h1       = revenues.slice(0,Math.floor(revenues.length/2)).reduce((a,b)=>a+b,0);
+  const h2       = revenues.slice(Math.floor(revenues.length/2)).reduce((a,b)=>a+b,0);
+  const growth   = h1>0?Math.round((h2-h1)/h1*100):0;
+  const maxAOVIdx= aovs.indexOf(Math.max(...aovs));
+
+  document.getElementById('kBestPeriod').textContent  = labels[maxIdx]||'—';
+  document.getElementById('kBestRev').textContent     = fmtM(revenues[maxIdx]||0)+' revenue';
+  document.getElementById('kAvgPeriod').textContent   = fmtM(avgRev);
+  document.getElementById('kPeakAOV').textContent     = labels[maxAOVIdx]||'—';
+  document.getElementById('kPeakAOVVal').textContent  = fmtF(aovs[maxAOVIdx]||0)+' AOV';
+  const gEl = document.getElementById('kGrowth');
+  gEl.textContent   = (growth>=0?'+':'')+growth+'%';
+  gEl.style.color   = growth>=0?'#3B6D11':'#A32D2D';
+  document.getElementById('chartTitle').textContent   = `Revenue by ${period==='quarterly'?'quarter':'month'}`;
+  document.getElementById('tableTitle').textContent   = `${period==='quarterly'?'Quarterly':'Monthly'} summary`;
+
+  charts.period = new Chart(document.getElementById('cPeriod'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'Revenue',data:revenues,backgroundColor:'#378ADD',borderRadius:4,barPercentage:0.5,yAxisID:'y'},
+        {label:'Orders',data:orders,type:'line',borderColor:'#1D9E75',backgroundColor:'transparent',tension:0.3,pointRadius:3,yAxisID:'y1'}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label==='Revenue'?fmtM(c.raw):c.raw.toLocaleString()+' orders'}}},scales:{x:{grid:{display:false},ticks:{font:{size:11},color:'#9b9b97',autoSkip:false,maxRotation:0}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#378ADD',callback:v=>fmtM(v)}},y1:{position:'right',grid:{display:false},ticks:{font:{size:10},color:'#1D9E75'}}}}
+  });
+
+  charts.aov = new Chart(document.getElementById('cAOV'),{
+    type:'line',
+    data:{labels,datasets:[{data:aovs.map(v=>Math.round(v)),borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.08)',fill:true,tension:0.35,pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtF(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#9b9b97',autoSkip:false,maxRotation:0}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97',callback:v=>fmtF(v)}}}}
+  });
+
+  const catLabels = Object.keys(reportData.cat_by_period);
+  const catDatasets = catLabels.map((cat,i)=>({
+    label:cat,
+    data:labels.map(l=>Math.round((reportData.cat_by_period[cat]||{})[l]||0)),
+    backgroundColor:CAT_COLORS[i%CAT_COLORS.length],
+    borderWidth:0
+  }));
+  charts.mix = new Chart(document.getElementById('cMix'),{
+    type:'bar',
+    data:{labels,datasets:catDatasets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmtM(c.raw)}}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10},color:'#9b9b97',autoSkip:false,maxRotation:0}},y:{stacked:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10},color:'#9b9b97',callback:v=>fmtM(v)}}}}
+  });
+
+  document.getElementById('tHead').innerHTML=`<tr><th>Period</th><th>Revenue</th><th>Orders</th><th>AOV</th><th>vs prev</th><th>Growth</th></tr>`;
+  document.getElementById('tBody').innerHTML=data.map((d,i)=>{
+    const prev=data[i-1];
+    const chg=prev&&prev.revenue?Math.round((d.revenue-prev.revenue)/prev.revenue*100):null;
+    const chgStr=chg===null?'—':(chg>=0?'+':'')+chg+'%';
+    const chgCol=chg===null?'var(--text-muted)':chg>=0?'#3B6D11':'#A32D2D';
+    const barW=Math.round(d.revenue/Math.max(...revenues)*100);
+    return `<tr>
+      <td style="font-weight:500">${d.label}</td>
+      <td>${fmtM(d.revenue)}<div style="height:3px;border-radius:2px;background:#E6F1FB;margin-top:4px"><div style="height:3px;border-radius:2px;background:#378ADD;width:${barW}%"></div></div></td>
+      <td>${Math.round(d.orders).toLocaleString()}</td>
+      <td>${fmtF(d.aov)}</td>
+      <td style="color:${chgCol};font-weight:500">${chgStr}</td>
+      <td>${i===maxIdx?'<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:#EAF3DE;color:#27500A;font-weight:500">Peak</span>':''}</td>
+    </tr>`;
+  }).join('');
+
+  buildInsights(data, revenues, orders, aovs, labels, growth);
+}
+
+function buildInsights(data, revenues, orders, aovs, labels, growth){
+  const maxIdx = revenues.indexOf(Math.max(...revenues));
+  const minIdx = revenues.indexOf(Math.min(...revenues));
+  const avgRev = revenues.reduce((a,b)=>a+b,0)/revenues.length;
+  const lastQ  = revenues.slice(-3).reduce((a,b)=>a+b,0);
+  const prevQ  = revenues.slice(-6,-3).reduce((a,b)=>a+b,0);
+  const qGrowth= prevQ>0?Math.round((lastQ-prevQ)/prevQ*100):0;
+
+  const insightItems=[
+    {icon:'↑', color:'#3B6D11', bg:'#EAF3DE', text:`<strong>${labels[maxIdx]}</strong> was the best-performing period with <strong>${fmtM(revenues[maxIdx])}</strong> in revenue — ${Math.round(revenues[maxIdx]/avgRev*100-100)}% above average.`},
+    {icon:'↓', color:'#A32D2D', bg:'#FCEBEB', text:`<strong>${labels[minIdx]}</strong> was the weakest period at <strong>${fmtM(revenues[minIdx])}</strong>. Consider promotions or campaigns during this time next year.`},
+    {icon:'→', color:'#633806', bg:'#FAEEDA', text:`Overall H2 vs H1 growth was <strong>${growth>=0?'+':''}${growth}%</strong>. ${growth>0?'Second half momentum is strong — consider investing in Q4 inventory early.':'First half outperformed. Review Q3–Q4 strategy to recover momentum.'}`},
+    {icon:'★', color:'#0C447C', bg:'#E6F1FB', text:`Average order value peaked at <strong>${fmtF(Math.max(...aovs))}</strong>. Upsell and bundle campaigns during peak AOV months can significantly lift total revenue.`},
+  ];
+
+  document.getElementById('insights').innerHTML = insightItems.map(item=>`
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="width:28px;height:28px;border-radius:6px;background:${item.bg};display:flex;align-items:center;justify-content:center;font-size:13px;color:${item.color};flex-shrink:0;font-weight:500">${item.icon}</div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">${item.text}</p>
+    </div>
+  `).join('');
+}
+
+function exportSummaryCSV(){
+  if(!reportData) return;
+  const period = document.getElementById('fPeriod').value;
+  const data   = period==='quarterly' ? reportData.quarterly : reportData.monthly;
+  const rows   = [['Period','Revenue','Orders','AOV'], ...data.map(d=>[d.label,Math.round(d.revenue),Math.round(d.orders),Math.round(d.aov)])];
+  const blob   = new Blob([rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n')],{type:'text/csv'});
+  Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`report_${period}.csv`}).click();
+}
+
+init();
+</script>
+</body>
+</html>

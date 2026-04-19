@@ -1,0 +1,121 @@
+order_id,date,product,category,region,orders,revenue,aov
+1001,2024-01-05,ProBook Laptop 15",Electronics,North,3,4497,1499
+1002,2024-01-08,AirPods Ultra,Electronics,East,5,1745,349
+1003,2024-01-10,Running Shoes Pro,Sports,South,8,1192,149
+1004,2024-01-12,Linen Shirt Set,Apparel,North,12,1188,99
+1005,2024-01-15,Smart TV 55",Electronics,West,2,1598,799
+1006,2024-01-18,Yoga Mat Premium,Sports,East,15,1035,69
+1007,2024-01-20,Serum Glow Bundle,Beauty,East,20,1580,79
+1008,2024-01-22,Garden Trowel Kit,Home & Garden,South,9,711,79
+1009,2024-01-25,Planter Trio Set,Home & Garden,North,6,534,89
+1010,2024-01-28,Denim Jacket Classic,Apparel,West,10,1290,129
+1011,2024-02-02,ProBook Laptop 15",Electronics,North,4,5996,1499
+1012,2024-02-05,AirPods Ultra,Electronics,East,8,2792,349
+1013,2024-02-07,Running Shoes Pro,Sports,South,10,1490,149
+1014,2024-02-10,Linen Shirt Set,Apparel,North,18,1782,99
+1015,2024-02-14,Smart TV 55",Electronics,West,3,2397,799
+1016,2024-02-16,Yoga Mat Premium,Sports,East,22,1518,69
+1017,2024-02-19,Serum Glow Bundle,Beauty,East,28,2212,79
+1018,2024-02-21,Garden Trowel Kit,Home & Garden,South,11,869,79
+1019,2024-02-24,Planter Trio Set,Home & Garden,North,9,801,89
+1020,2024-02-27,Denim Jacket Classic,Apparel,West,14,1806,129
+1021,2024-03-03,ProBook Laptop 15",Electronics,North,6,8994,1499
+1022,2024-03-06,AirPods Ultra,Electronics,East,11,3839,349
+1023,2024-03-09,Running Shoes Pro,Sports,South,14,2086,149
+1024,2024-03-12,Linen Shirt Set,Apparel,North,22,2178,99
+1025,2024-03-15,Smart TV 55",Electronics,West,5,3995,799
+1026,2024-03-18,Yoga Mat Premium,Sports,East,30,2070,69
+1027,2024-03-21,Serum Glow Bundle,Beauty,East,35,2765,79
+1028,2024-03-24,Garden Trowel Kit,Home & Garden,South,16,1264,79
+1029,2024-03-27,Planter Trio Set,Home & Garden,North,12,1068,89
+1030,2024-03-30,Denim Jacket Classic,Apparel,West,18,2322,129
+1031,2024-04-02,ProBook Laptop 15",Electronics,North,5,7495,1499
+1032,2024-04-05,AirPods Ultra,Electronics,East,9,3141,349
+1033,2024-04-08,Running Shoes Pro,Sports,South,16,2384,149
+1034,2024-04-11,Linen Shirt Set,Apparel,North,25,2475,99
+1035,2024-04-14,Smart TV 55",Electronics,West,4,3196,799
+1036,2024-04-17,Yoga Mat Premium,Sports,East,28,1932,69
+1037,2024-04-20,Serum Glow Bundle,Beauty,East,32,2528,79
+1038,2024-04-23,Garden Trowel Kit,Home & Garden,South,14,1106,79
+1039,2024-04-26,Planter Trio Set,Home & Garden,North,10,890,89
+1040,2024-04-29,Denim Jacket Classic,Apparel,West,16,2064,129
+1041,2024-05-02,ProBook Laptop 15",Electronics,North,7,10493,1499
+1042,2024-05-05,AirPods Ultra,Electronics,East,13,4537,349
+1043,2024-05-08,Running Shoes Pro,Sports,South,20,2980,149
+1044,2024-05-11,Linen Shirt Set,Apparel,North,30,2970,99
+1045,2024-05-14,Smart TV 55",Electronics,West,6,4794,799
+1046,2024-05-17,Yoga Mat Premium,Sports,East,35,2415,69
+1047,2024-05-20,Serum Glow Bundle,Beauty,East,40,3160,79
+1048,2024-05-23,Garden Trowel Kit,Home & Garden,South,18,1422,79
+1049,2024-05-26,Planter Trio Set,Home & Garden,North,14,1246,89
+1050,2024-05-29,Denim Jacket Classic,Apparel,West,22,2838,129
+1051,2024-06-02,ProBook Laptop 15",Electronics,North,8,11992,1499
+1052,2024-06-05,AirPods Ultra,Electronics,East,15,5235,349
+1053,2024-06-08,Running Shoes Pro,Sports,South,22,3278,149
+1054,2024-06-11,Linen Shirt Set,Apparel,North,28,2772,99
+1055,2024-06-14,Smart TV 55",Electronics,West,7,5593,799
+1056,2024-06-17,Yoga Mat Premium,Sports,East,40,2760,69
+1057,2024-06-20,Serum Glow Bundle,Beauty,East,45,3555,79
+1058,2024-06-23,Garden Trowel Kit,Home & Garden,South,20,1580,79
+1059,2024-06-26,Planter Trio Set,Home & Garden,North,16,1424,89
+1060,2024-06-29,Denim Jacket Classic,Apparel,West,24,3096,129
+1061,2024-07-02,ProBook Laptop 15",Electronics,North,10,14990,1499
+1062,2024-07-05,AirPods Ultra,Electronics,East,18,6282,349
+1063,2024-07-08,Running Shoes Pro,Sports,South,25,3725,149
+1064,2024-07-11,Linen Shirt Set,Apparel,North,35,3465,99
+1065,2024-07-14,Smart TV 55",Electronics,West,8,6392,799
+1066,2024-07-17,Yoga Mat Premium,Sports,East,45,3105,69
+1067,2024-07-20,Serum Glow Bundle,Beauty,East,50,3950,79
+1068,2024-07-23,Garden Trowel Kit,Home & Garden,South,22,1738,79
+1069,2024-07-26,Planter Trio Set,Home & Garden,North,18,1602,89
+1070,2024-07-29,Denim Jacket Classic,Apparel,West,26,3354,129
+1071,2024-08-02,ProBook Laptop 15",Electronics,North,9,13491,1499
+1072,2024-08-05,AirPods Ultra,Electronics,East,16,5584,349
+1073,2024-08-08,Running Shoes Pro,Sports,South,28,4172,149
+1074,2024-08-11,Linen Shirt Set,Apparel,North,32,3168,99
+1075,2024-08-14,Smart TV 55",Electronics,West,9,7191,799
+1076,2024-08-17,Yoga Mat Premium,Sports,East,42,2898,69
+1077,2024-08-20,Serum Glow Bundle,Beauty,East,48,3792,79
+1078,2024-08-23,Garden Trowel Kit,Home & Garden,South,24,1896,79
+1079,2024-08-26,Planter Trio Set,Home & Garden,North,20,1780,89
+1080,2024-08-29,Denim Jacket Classic,Apparel,West,28,3612,129
+1081,2024-09-02,ProBook Laptop 15",Electronics,North,11,16489,1499
+1082,2024-09-05,AirPods Ultra,Electronics,East,20,6980,349
+1083,2024-09-08,Running Shoes Pro,Sports,South,30,4470,149
+1084,2024-09-11,Linen Shirt Set,Apparel,North,38,3762,99
+1085,2024-09-14,Smart TV 55",Electronics,West,10,7990,799
+1086,2024-09-17,Yoga Mat Premium,Sports,East,50,3450,69
+1087,2024-09-20,Serum Glow Bundle,Beauty,East,55,4345,79
+1088,2024-09-23,Garden Trowel Kit,Home & Garden,South,26,2054,79
+1089,2024-09-26,Planter Trio Set,Home & Garden,North,22,1958,89
+1090,2024-09-29,Denim Jacket Classic,Apparel,West,30,3870,129
+1091,2024-10-02,ProBook Laptop 15",Electronics,North,13,19487,1499
+1092,2024-10-05,AirPods Ultra,Electronics,East,22,7678,349
+1093,2024-10-08,Running Shoes Pro,Sports,South,32,4768,149
+1094,2024-10-11,Linen Shirt Set,Apparel,North,40,3960,99
+1095,2024-10-14,Smart TV 55",Electronics,West,12,9588,799
+1096,2024-10-17,Yoga Mat Premium,Sports,East,55,3795,69
+1097,2024-10-20,Serum Glow Bundle,Beauty,East,60,4740,79
+1098,2024-10-23,Garden Trowel Kit,Home & Garden,South,28,2212,79
+1099,2024-10-26,Planter Trio Set,Home & Garden,North,24,2136,89
+1100,2024-10-29,Denim Jacket Classic,Apparel,West,32,4128,129
+1101,2024-11-02,ProBook Laptop 15",Electronics,North,16,23984,1499
+1102,2024-11-05,AirPods Ultra,Electronics,East,26,9074,349
+1103,2024-11-08,Running Shoes Pro,Sports,South,38,5662,149
+1104,2024-11-11,Linen Shirt Set,Apparel,North,45,4455,99
+1105,2024-11-14,Smart TV 55",Electronics,West,15,11985,799
+1106,2024-11-17,Yoga Mat Premium,Sports,East,62,4278,69
+1107,2024-11-20,Serum Glow Bundle,Beauty,East,70,5530,79
+1108,2024-11-23,Garden Trowel Kit,Home & Garden,South,32,2528,79
+1109,2024-11-26,Planter Trio Set,Home & Garden,North,28,2492,89
+1110,2024-11-29,Denim Jacket Classic,Apparel,West,38,4902,129
+1111,2024-12-02,ProBook Laptop 15",Electronics,North,20,29980,1499
+1112,2024-12-05,AirPods Ultra,Electronics,East,30,10470,349
+1113,2024-12-08,Running Shoes Pro,Sports,South,42,6258,149
+1114,2024-12-11,Linen Shirt Set,Apparel,North,50,4950,99
+1115,2024-12-14,Smart TV 55",Electronics,West,18,14382,799
+1116,2024-12-17,Yoga Mat Premium,Sports,East,70,4830,69
+1117,2024-12-20,Serum Glow Bundle,Beauty,East,80,6320,79
+1118,2024-12-23,Garden Trowel Kit,Home & Garden,South,36,2844,79
+1119,2024-12-26,Planter Trio Set,Home & Garden,North,32,2848,89
+1120,2024-12-29,Denim Jacket Classic,Apparel,West,44,5676,129
